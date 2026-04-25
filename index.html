@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ms. Manal Poll & Chat</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Tajawal', sans-serif; background: #f4f7f6; color: #333; }
+        .glass-card { background: white; border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 20px; border: none; }
+        .btn-vote { border-radius: 12px; font-weight: bold; padding: 12px; margin-bottom: 10px; width: 100%; border: 2px solid #eee; transition: 0.3s; text-align: center; cursor: pointer; background: white; }
+        .btn-vote:hover { background: #3182ce; color: white; border-color: #3182ce; }
+        .comment-bubble { background: #fff; border-radius: 15px; padding: 15px; margin-bottom: 12px; border-right: 5px solid #3182ce; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        #adminArea { display: none; background: #fff5f5; border: 2px dashed #e53e3e; padding: 25px; border-radius: 20px; margin-top: 30px; }
+        .progress { height: 15px; border-radius: 10px; }
+        .id-badge { font-size: 0.7rem; background: #edf2f7; color: #718096; padding: 2px 6px; border-radius: 5px; font-family: monospace; }
+        .support-note { font-size: 0.85rem; background: #fffbea; border: 1px solid #feebc8; color: #744210; padding: 10px; border-radius: 10px; margin-top: 15px; }
+        .support-link { color: #25d366; font-weight: bold; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold text-primary">Ms. Manal Poll & Chat</h1>
+        <p class="text-muted">Developed By Hossam Eldin</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="glass-card">
+                <h4 class="fw-bold mb-4">1. بياناتك</h4>
+                <input type="text" id="userName" class="form-control mb-2" placeholder="الاسم">
+                <select id="userClass" class="form-select mb-4">
+                    <option value="">اختر الفصل</option>
+                    <option value="1/1">1/1</option><option value="1/2">1/2</option><option value="1/3">1/3</option>
+                    <option value="1/4">1/4</option><option value="1/5">1/5</option><option value="1/6">1/6</option>
+                </select>
+
+                <h4 class="fw-bold mb-3">2. خيارات التصويت</h4>
+                <div id="voteButtonsContainer"></div>
+
+                <hr class="my-4">
+                <h5 class="fw-bold">3. التعليق <span id="commentCounter" class="badge bg-danger ms-2">3</span></h5>
+                <textarea id="userMsg" class="form-control mb-3" rows="2" placeholder="اكتب تعليقك..."></textarea>
+                <button id="commentBtn" class="btn btn-dark w-100 fw-bold" onclick="handleComment()">إرسال</button>
+
+                <div class="mt-4 p-3 bg-light rounded shadow-sm">
+                    <label class="fw-bold small mb-1">تفعيل الكود:</label>
+                    <div class="input-group">
+                        <input type="text" id="promoCodeInput" class="form-control" placeholder="دخل الكود">
+                        <button class="btn btn-warning fw-bold" onclick="usePromoCode()">تفعيل</button>
+                    </div>
+                </div>
+
+                <div class="support-note text-center">
+                    إذا نفذت منك محاولات التصويت أو التعليق، تواصل مع المعلمة أو 
+                    <a href="https://wa.me/201224707112" target="_blank" class="support-link">الدعم الفني</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="glass-card">
+                <h4 class="fw-bold mb-4">نتائج التصويت 📊</h4>
+                <div id="statsContainer"></div>
+            </div>
+            <div class="glass-card">
+                <h4 class="fw-bold mb-4">التعليقات المعتمدة 💬</h4>
+                <div id="approvedComments"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminArea">
+        <h3 class="text-danger fw-bold mb-4 border-bottom pb-2">لوحة التحكم (ميس منال)</h3>
+        
+        <div class="glass-card bg-white border mb-4">
+            <h5 class="fw-bold text-dark">سجل المصوتين الحاليين (<span id="totalVotersCount">0</span> شخص):</h5>
+            <div class="table-responsive" style="max-height: 250px;">
+                <table class="table table-sm table-hover">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الفصل</th>
+                            <th>الاختيار</th>
+                            <th>ID الجهاز</th>
+                        </tr>
+                    </thead>
+                    <tbody id="votersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6 border-end">
+                <h5 class="fw-bold">إدارة خيارات التصويت:</h5>
+                <div class="input-group mb-3">
+                    <input type="text" id="newOptionTitle" class="form-control" placeholder="اسم الخيار الجديد">
+                    <button class="btn btn-primary" onclick="addPollOption()">إضافة</button>
+                </div>
+                <div id="adminOptionsList" class="list-group"></div>
+            </div>
+            <div class="col-md-6">
+                <h5 class="fw-bold">المراجعة ⏳:</h5>
+                <div id="pendingList" class="bg-white p-2 rounded border" style="max-height: 300px; overflow-y: auto;"></div>
+            </div>
+        </div>
+
+        <hr>
+        <div class="row mt-3">
+            <div class="col-md-6">
+                <h6 class="fw-bold">توليد كود تفعيل:</h6>
+                <div class="input-group">
+                    <input type="text" id="newCodeInput" class="form-control" placeholder="اكتب الكود">
+                    <button class="btn btn-dark" onclick="saveCode()">حفظ الكود</button>
+                </div>
+            </div>
+            <div class="col-md-6 text-md-end pt-4">
+                <button class="btn btn-danger" onclick="resetSystem()">تصفير شامل</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <button class="btn btn-sm btn-link text-secondary text-decoration-none" onclick="loginAdmin()">دخول الإدارة</button>
+        <div class="mt-2 text-muted small">جهازك: <span id="myID" class="id-badge"></span></div>
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.17.1/firebase-database-compat.js"></script>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCGH08Qea_TlybJksI5f0pM9agxPWsSI8I",
+        authDomain: "seec-1abf2.firebaseapp.com",
+        projectId: "seec-1abf2",
+        storageBucket: "seec-1abf2.firebasestorage.app",
+        messagingSenderId: "80047645993",
+        appId: "1:80047645993:web:46f93f576108225c530338",
+        databaseURL: "https://seec-1abf2-default-rtdb.firebaseio.com"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+
+    let myDeviceId = localStorage.getItem('he12_id') || 'ID-' + Math.random().toString(36).substr(2, 6).toUpperCase();
+    localStorage.setItem('he12_id', myDeviceId);
+    document.getElementById('myID').innerText = myDeviceId;
+
+    let commentLimit = parseInt(localStorage.getItem('he12_limit') || 0);
+    let isSuperAdmin = false;
+
+    function updateLimitUI() {
+        let rem = 3 - commentLimit;
+        document.getElementById('commentCounter').innerText = rem > 0 ? rem : 0;
+        document.getElementById('commentBtn').disabled = (commentLimit >= 3);
+    }
+    updateLimitUI();
+
+    database.ref('pollOptions').on('value', (snap) => {
+        const options = snap.val() || {};
+        const container = document.getElementById('voteButtonsContainer');
+        const adminList = document.getElementById('adminOptionsList');
+        container.innerHTML = ""; adminList.innerHTML = "";
+        Object.keys(options).forEach(key => {
+            container.innerHTML += `<button class="btn btn-vote" onclick="castVote('${key}')">${key}</button>`;
+            adminList.innerHTML += `<div class="list-group-item d-flex justify-content-between align-items-center">${key}<button class="btn btn-sm btn-outline-danger" onclick="deleteOption('${key}')">حذف</button></div>`;
+        });
+    });
+
+    function addPollOption() {
+        const title = document.getElementById('newOptionTitle').value.trim();
+        if(title) { database.ref('pollOptions/' + title).set(0); document.getElementById('newOptionTitle').value = ""; }
+    }
+
+    function deleteOption(key) { if(confirm(`حذف الخيار؟`)) database.ref('pollOptions/' + key).remove(); }
+
+    function castVote(optionName) {
+        const name = document.getElementById('userName').value.trim();
+        const fClass = document.getElementById('userClass').value;
+        if(!name || !fClass) return alert("الاسم والفصل إجباري!");
+        if(localStorage.getItem('he12_voted')) return alert("لقد صوتت بالفعل!");
+
+        database.ref('pollOptions/' + optionName).transaction(c => (c || 0) + 1);
+        database.ref('votersList').push({ name, fClass, optionName, devId: myDeviceId });
+        localStorage.setItem('he12_voted', 'true');
+        alert("تم التصويت!");
+    }
+
+    function handleComment() {
+        const name = document.getElementById('userName').value.trim();
+        const fClass = document.getElementById('userClass').value;
+        const msg = document.getElementById('userMsg').value.trim();
+        if(!name || !fClass || !msg) return alert("أكمل البيانات!");
+        database.ref('pendingComments').push({ name, fClass, msg, devId: myDeviceId, time: Date.now() });
+        commentLimit++;
+        localStorage.setItem('he12_limit', commentLimit);
+        document.getElementById('userMsg').value = "";
+        updateLimitUI();
+        alert("قيد المراجعة.");
+    }
+
+    database.ref('approvedComments').on('value', (snap) => {
+        const div = document.getElementById('approvedComments');
+        div.innerHTML = "";
+        snap.forEach(c => {
+            const d = c.val();
+            div.innerHTML += `<div class="comment-bubble"><strong>${d.name} (${d.fClass})</strong> <span class="id-badge">ID: ${d.devId}</span><br><span>${d.msg}</span></div>`;
+        });
+    });
+
+    database.ref('pollOptions').on('value', (snap) => {
+        const data = snap.val() || {};
+        const div = document.getElementById('statsContainer');
+        div.innerHTML = "";
+        let total = 0;
+        Object.values(data).forEach(v => total += v);
+        Object.keys(data).forEach(k => {
+            let p = total === 0 ? 0 : Math.round((data[k]/total)*100);
+            div.innerHTML += `<div class="mb-3"><div class="d-flex justify-content-between"><strong>${k}</strong><span>${p}%</span></div><div class="progress"><div class="progress-bar bg-primary" style="width:${p}%"></div></div></div>`;
+        });
+    });
+
+    database.ref('votersList').on('value', (snap) => {
+        if(!isSuperAdmin) return;
+        const body = document.getElementById('votersTableBody');
+        const count = document.getElementById('totalVotersCount');
+        body.innerHTML = "";
+        let i = 0;
+        snap.forEach(child => {
+            const d = child.val();
+            body.innerHTML += `<tr><td>${d.name}</td><td>${d.fClass}</td><td>${d.optionName}</td><td><span class="id-badge">${d.devId}</span></td></tr>`;
+            i++;
+        });
+        count.innerText = i;
+    });
+
+    function loginAdmin() {
+        // الباسورد المطلوب: MsManaL.3011
+        const key = "TXNNYW5hTC4zMDEx"; 
+        let pass = prompt("الرجاء إدخال كلمة سر الإدارة:");
+        if (pass && btoa(pass) === key) {
+            isSuperAdmin = true;
+            document.getElementById('adminArea').style.display = 'block';
+            database.ref('votersList').once('value', () => {}); 
+            loadPending();
+            alert("مرحباً بكِ ميس منال.. تم الدخول بنجاح.");
+        } else {
+            alert("عذراً، كلمة السر غير صحيحة!");
+        }
+    }
+
+    function loadPending() {
+        database.ref('pendingComments').on('value', (snap) => {
+            const list = document.getElementById('pendingList');
+            list.innerHTML = "";
+            snap.forEach(c => {
+                const d = c.val();
+                list.innerHTML += `<div class="p-2 border-bottom mb-2"><strong>${d.name}:</strong> ${d.msg} <br><small class="id-badge">ID: ${d.devId}</small> <br><button class="btn btn-sm btn-success mt-1" onclick="approve('${c.key}')">نشر</button><button class="btn btn-sm btn-danger mt-1" onclick="reject('${c.key}')">حذف</button></div>`;
+            });
+        });
+    }
+
+    function approve(key) { database.ref('pendingComments/' + key).once('value', (s) => { database.ref('approvedComments').push(s.val()); database.ref('pendingComments/' + key).remove(); }); }
+    function reject(key) { database.ref('pendingComments/' + key).remove(); }
+    function saveCode() { const c = document.getElementById('newCodeInput').value; if(c) database.ref('promoCode').set(c); alert("حفظ!"); }
+    function usePromoCode() {
+        const input = document.getElementById('promoCodeInput').value;
+        database.ref('promoCode').once('value', (snap) => {
+            if(snap.val() && input === snap.val()) { localStorage.removeItem('he12_voted'); localStorage.setItem('he12_limit', 0); commentLimit = 0; updateLimitUI(); database.ref('promoCode').remove(); alert("تم التفعيل!"); } else { alert("كود خاطئ!"); }
+        });
+    }
+    function resetSystem() { if(confirm("مسح كل شيء؟")) database.ref('/').remove(); }
+</script>
+</body>
+</html>
